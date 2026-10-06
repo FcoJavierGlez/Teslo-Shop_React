@@ -132,3 +132,11 @@
 @theme {
   --font-montserrat: "Montserrat Alternates", sans-serif;
 }
+
+button {
+  cursor: pointer;
+}
+
+input[type="radio"] + label {
+  cursor: pointer;
+}

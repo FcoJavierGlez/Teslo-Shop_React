@@ -72,6 +72,10 @@ export const appRouter = createBrowserRouter([
                 path: 'product/:id',
                 element: <AdminProductPage />
             },
+            {
+                path: 'products/new',
+                element: <AdminProductPage />
+            },
         ]
     },
 
