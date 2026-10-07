@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Navigate, useNavigate } from "react-router";
+import type { Size } from "@/interfaces/product.interface";
+import { useNavigate } from "react-router";
 
 interface ProductCardProps {
   id: string;
@@ -8,15 +9,24 @@ interface ProductCardProps {
   price: number;
   image: string;
   category: string;
+  sizes: Size[];
 }
 
 const getSlug = (name: string): string => {
   return name.replaceAll(" ","-").toLowerCase().trim();
 }
 
-export const ProductCard = ({ id, name, price, image, category }: ProductCardProps) => {
+const normalizeGender = (gender: string): string => {
+  switch (gender) {
+    case 'men': return 'hombres';
+    case 'women': return 'mujeres';
+    default: return 'niños'
+  }
+}
+
+export const ProductCard = ({ name, price, image, category, sizes }: ProductCardProps) => {
   const navigate = useNavigate();
-  /* onClick={() => navigate(`/product/${name}`)} */
+  
   return (
     <Card className="group border-0 shadow-none product-card-hover cursor-pointer" onClick={() => navigate(`/product/${getSlug(name)}`)}>
       <CardContent className="p-0">
@@ -31,8 +41,10 @@ export const ProductCard = ({ id, name, price, image, category }: ProductCardPro
         
         <div className="pt-6 px-4 pb-4 space-y-3">
           <div className="space-y-1">
-            <h3 className="font-medium text-sm tracking-tight">{name}</h3>
-            <p className="text-xs text-muted-foreground uppercase">{category}</p>
+            <h3 className="font-medium text-sm tracking-tight">{ name }</h3>
+            <p className="text-xs text-muted-foreground uppercase">
+              { normalizeGender(category) } - <span className="font-bold">{ sizes.join(", ") }</span>
+            </p>
           </div>
           
           <div className="flex items-center justify-between">

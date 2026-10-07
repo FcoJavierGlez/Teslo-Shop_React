@@ -1,24 +1,19 @@
-import { useParams } from "react-router";
+import { CustomPagination } from "@/components/custom/CustomPagination";
+import { CustomJumbotron } from "@/shop/components/CustomJumbotron";
+import { ProductsGrid } from "@/shop/components/ProductsGrid";
+import { useProducts } from "@/shop/hooks/useProducts";
 
 
 export const Genderpage = () => {
-
-  const { gender } = useParams();
-
-  const normalizeGenderName = (name: string): string => {
-    switch (name) {
-      case 'men':
-        return 'Hombres';
-      case 'women':
-        return 'Mujeres';
-      default:
-        return 'Niños';
-    }
-  }
+  const { data } = useProducts();
 
   return (
-    <div className="flex-1">
-      Genderpage: { normalizeGenderName(gender ||'') }
-    </div>
+    <>
+      <CustomJumbotron title="Teslo | Shop" />
+
+      <ProductsGrid products={data?.products || []} />
+
+      <CustomPagination totalPages={data?.pages || 0} />
+    </>
   )
 }

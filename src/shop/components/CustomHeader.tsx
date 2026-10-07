@@ -65,9 +65,9 @@ export const CustomHeader = () => {
                             Mujeres
                         </Link>
 
-                        <Link to="/gender/kids" className={
+                        <Link to="/gender/kid" className={
                                 `text-sm font-medium transition-colors hover:text-primary 
-                                ${gender == 'kids'  ? 'underline underline-offset-4 text-purple-600' : ''}
+                                ${gender == 'kid'  ? 'underline underline-offset-4 text-purple-600' : ''}
                                 `
                             }
                         >

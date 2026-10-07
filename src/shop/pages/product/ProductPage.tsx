@@ -9,6 +9,8 @@ import { useState } from "react"
 import abrigoNegro from '@/assets/products/abrigo-negro.png';
 import abrigoCrudo from '@/assets/products/abrigo-crudo.png';
 import abrigoGris from '@/assets/products/abrigo-gris.png';
+import { useProduct } from "@/shop/hooks/useProduct"
+import { products } from '../../../mocks/products.data';
 
 
 
@@ -59,6 +61,9 @@ export const product: Product = {
 
 
 export const ProductPage = () => {
+  const { data } = useProduct();
+
+  console.log(data);
   const [selectedColor, setSelectedColor] = useState(product.colors[0].name)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
 
@@ -76,89 +81,91 @@ export const ProductPage = () => {
       : null
 
   return (
-    <section className="flex-1 grid gap-8 lg:grid-cols-2 lg:gap-16 place-items-center p-10">
-      <ProductGallery
-        image={color.image}
-        alt={`${product.name} en color ${color.name}`}
-        discountPercent={product.discountPercent}
-      />
-      
-      <div className="flex flex-col gap-8 lg:sticky lg:top-12 lg:self-start lg:py-4">
-        <header className="flex flex-col gap-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-2">
-              <p className="text-xs uppercase tracking-widest text-neutral-500">
-                {product.category}
-              </p>
-              <h1 className="text-balance text-2xl font-medium uppercase tracking-wide text-black md:text-3xl">
-                {product.name}
-              </h1>
+    <section className="flex-1 flex w-full items-center justify-center">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-16 place-items-center p-5 w-[70%]">
+        <ProductGallery
+          image={color.image}
+          alt={`${product.name} en color ${color.name}`}
+          discountPercent={product.discountPercent}
+        />
+        
+        <div className="flex flex-col gap-8 lg:sticky lg:top-12 lg:self-start lg:py-4">
+          <header className="flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-2">
+                <p className="text-xs uppercase tracking-widest text-neutral-500">
+                  {product.category}
+                </p>
+                <h1 className="text-balance text-2xl font-medium uppercase tracking-wide text-black md:text-3xl">
+                  {product.name}
+                </h1>
+              </div>
+              <button
+                type="button"
+                aria-label="Añadir a favoritos"
+                className="mt-6 shrink-0 text-black transition hover:text-purple-600"
+              >
+                <Heart className="size-5" strokeWidth={1.5} />
+              </button>
             </div>
-            <button
-              type="button"
-              aria-label="Añadir a favoritos"
-              className="mt-6 shrink-0 text-black transition hover:text-purple-600"
-            >
-              <Heart className="size-5" strokeWidth={1.5} />
-            </button>
-          </div>
 
-          <ProductPrice
-            price={product.price}
-            finalPrice={finalPrice}
-            discountPercent={product.discountPercent}
+            <ProductPrice
+              price={product.price}
+              finalPrice={finalPrice}
+              discountPercent={product.discountPercent}
+            />
+
+            {lowStockMessage ? (
+              <p className="flex items-center gap-2 text-sm text-purple-600" role="status">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-purple-600" />
+                {lowStockMessage}
+              </p>
+            ) : null}
+          </header>
+
+          <div className="h-px bg-neutral-200" />
+
+          <ColorSelector
+            colors={product.colors}
+            selected={selectedColor}
+            onSelect={setSelectedColor}
           />
 
-          {lowStockMessage ? (
-            <p className="flex items-center gap-2 text-sm text-purple-600" role="status">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-purple-600" />
-              {lowStockMessage}
+          <SizeSelector
+            sizes={product.sizes}
+            selected={selectedSize}
+            lowStockThreshold={product.lowStockThreshold}
+            onSelect={setSelectedSize}
+          />
+
+          <button
+            type="button"
+            disabled={!selectedSize || totalStock === 0}
+            className="h-12 w-full bg-black text-sm uppercase tracking-widest text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500"
+          >
+            {totalStock === 0 ? 'Agotado' : selectedSize ? 'Añadir a la cesta' : 'Selecciona una talla'}
+          </button>
+
+          <div className="h-px bg-neutral-200" />
+
+          <section aria-labelledby="descripcion" className="flex flex-col gap-4">
+            <h2 id="descripcion" className="text-xs uppercase tracking-widest text-neutral-500">
+              Descripción
+            </h2>
+            <p className="text-pretty text-sm leading-relaxed text-neutral-800">
+              {product.description}
             </p>
-          ) : null}
-        </header>
-
-        <div className="h-px bg-neutral-200" />
-
-        <ColorSelector
-          colors={product.colors}
-          selected={selectedColor}
-          onSelect={setSelectedColor}
-        />
-
-        <SizeSelector
-          sizes={product.sizes}
-          selected={selectedSize}
-          lowStockThreshold={product.lowStockThreshold}
-          onSelect={setSelectedSize}
-        />
-
-        <button
-          type="button"
-          disabled={!selectedSize || totalStock === 0}
-          className="h-12 w-full bg-black text-sm uppercase tracking-widest text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500"
-        >
-          {totalStock === 0 ? 'Agotado' : selectedSize ? 'Añadir a la cesta' : 'Selecciona una talla'}
-        </button>
-
-        <div className="h-px bg-neutral-200" />
-
-        <section aria-labelledby="descripcion" className="flex flex-col gap-4">
-          <h2 id="descripcion" className="text-xs uppercase tracking-widest text-neutral-500">
-            Descripción
-          </h2>
-          <p className="text-pretty text-sm leading-relaxed text-neutral-800">
-            {product.description}
-          </p>
-          <ul className="flex flex-col gap-1.5 text-sm text-neutral-600">
-            {product.details.map((detail) => (
-              <li key={detail} className="flex gap-2">
-                <span aria-hidden="true">—</span>
-                {detail}
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-neutral-400">{product.reference}</p>
-        </section>
+            <ul className="flex flex-col gap-1.5 text-sm text-neutral-600">
+              {product.details.map((detail) => (
+                <li key={detail} className="flex gap-2">
+                  <span aria-hidden="true">—</span>
+                  {detail}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-neutral-400">{product.reference}</p>
+          </section>
+        </div>
       </div>
     </section>
   )

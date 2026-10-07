@@ -2,10 +2,10 @@
 import { Button } from '@/components/ui/button';
 import { Filter, Grid, List } from 'lucide-react';
 
-import type { Product } from '../../mocks/products.data';
 import { ProductCard } from './ProductCard';
 import { FilterSidebar } from './FilterSidebar';
 import { useState } from 'react';
+import type { Product } from '@/interfaces/product.interface';
 
 interface Props {
     products: Product[];
@@ -15,8 +15,6 @@ export const ProductsGrid = ( { products }: Props) => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [viewMode, setViewMode] = useState( screen.width > 767 );
-
-    console.log( products )
 
     return (
         <section className="py-12 px-4 lg:px-8">
@@ -97,10 +95,11 @@ export const ProductsGrid = ( { products }: Props) => {
                                     <ProductCard
                                         key={product.id}
                                         id={product.id}
-                                        name={product.name}
+                                        name={product.title}
                                         price={product.price}
-                                        image={product.image}
-                                        category={product.category}
+                                        image={product.images[0] || 'https://placehold.co/250x250'}
+                                        category={product.gender || '??'}
+                                        sizes={product.sizes || []}
                                     />
                                 ))
                             }
