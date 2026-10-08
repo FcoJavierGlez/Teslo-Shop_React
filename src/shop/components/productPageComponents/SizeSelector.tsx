@@ -1,14 +1,26 @@
-import type { ProductSize } from '@/libs/product.utils'
-import { cn } from 'cn'
+import { useState } from 'react';
+import { cn } from 'cn';
 
-type SizeSelectorProps = {
-  sizes: ProductSize[]
-  selected: string | null
-  lowStockThreshold: number
-  onSelect: (label: string) => void
+import type { Size } from '@/interfaces/product.interface';
+
+interface Props {
+  sizes: Size[];
 }
 
-export function SizeSelector({ sizes, selected, lowStockThreshold, onSelect }: SizeSelectorProps) {
+const SIZES: Size[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+export function SizeSelector( { sizes }: Props ) {
+
+  const [selected, setSelected] = useState<Size[]>([]);
+
+  const handleSelected = (size: Size) => {
+    if (selected.includes( size )) {
+      setSelected( prev => prev.filter( e => e != size ) );
+      return;
+    }
+    setSelected( prev => [...prev, size] );
+  }
+
   return (
     <fieldset>
       <div className="mb-3 flex items-center justify-between">
@@ -21,38 +33,42 @@ export function SizeSelector({ sizes, selected, lowStockThreshold, onSelect }: S
         </button>
       </div>
       <div className="grid grid-cols-5 gap-2">
-        {sizes.map((size) => {
-          const isSoldOut = size.stock === 0
-          const isLow = !isSoldOut && size.stock <= lowStockThreshold
-          const isSelected = size.label === selected
-          return (
-            <button
-              key={size.label}
-              type="button"
-              disabled={isSoldOut}
-              onClick={() => onSelect(size.label)}
-              aria-pressed={isSelected}
-              aria-label={`Talla ${size.label}${isSoldOut ? ', agotada' : isLow ? ', pocas unidades' : ''}`}
-              className={cn(
-                'relative h-11 border text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2',
-                isSelected
-                  ? 'border-black bg-black text-white'
-                  : 'border-neutral-200 bg-white text-black hover:border-black',
-                isSoldOut &&
-                  'cursor-not-allowed border-neutral-100 text-neutral-300 line-through hover:border-neutral-100',
-              )}
-            >
-              {size.label}
-              {isLow ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-purple-600"
-                />
-              ) : null}
-            </button>
-          )
-        })}
+        {
+          SIZES.map( (size) => {
+            const isSoldOut = !sizes.includes(size);
+            const isSelected = selected.includes(size);
+            return (
+              <button
+                key={size}
+                type="button"
+                disabled={ isSoldOut }
+                onClick={() => handleSelected(size)}
+                aria-pressed={ isSelected }
+                aria-label={`Talla ${size}`}
+                className={
+                    cn(
+                      'relative h-11 border text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2',
+                      isSelected
+                        ? 'border-black bg-black text-white'
+                        : 'border-neutral-200 bg-white text-black hover:border-black',
+                      isSoldOut &&
+                        'cursor-not-allowed border-neutral-100 text-neutral-300 line-through hover:border-neutral-100',
+                  )
+                }
+              >
+                {size}
+              </button>
+            )
+          })
+        }
       </div>
+      <button
+          type="button"
+          disabled={selected.length == 0}
+          className="my-6 h-12 w-full bg-black text-sm uppercase tracking-widest text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500"
+        >
+          {selected.length > 0 ? 'Añadir a la cesta' : 'Selecciona una talla'}
+        </button>
     </fieldset>
   )
 }

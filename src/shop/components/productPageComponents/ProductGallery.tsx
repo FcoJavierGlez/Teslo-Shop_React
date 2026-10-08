@@ -1,12 +1,12 @@
 type ProductGalleryProps = {
-  image: string
-  alt: string
-  discountPercent?: number
+  image: string;
+  alt: string;
+  discountPercent?: number;
 }
 
 export function ProductGallery({ image, alt, discountPercent }: ProductGalleryProps) {
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden bg-neutral-100">
+    <div className="relative w-full object-contain overflow-hidden bg-neutral-100">
       <img
         key={image}
         src={image || '/placeholder.svg'}
