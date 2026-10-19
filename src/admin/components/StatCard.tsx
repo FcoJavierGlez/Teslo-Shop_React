@@ -26,7 +26,10 @@ const StatCard: React.FC<StatCardProps> = ({
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 lg:gap-2 2xl:gap-0 items-center justify-evenly">
+        <div className={`p-3 rounded-lg ${color}`}>
+          <Icon size={24} className="text-white" />
+        </div>
         <div>
           <p className="text-sm font-medium text-gray-600 mb-1">{title}</p>
           <p className="text-3xl font-bold text-gray-900">{value}</p>
@@ -34,9 +37,7 @@ const StatCard: React.FC<StatCardProps> = ({
             {change}
           </div>
         </div>
-        <div className={`p-3 rounded-lg ${color}`}>
-          <Icon size={24} className="text-white" />
-        </div>
+        
       </div>
     </div>
   );

@@ -8,13 +8,15 @@ import { Heart } from "lucide-react";
 
 export const ProductPage = () => {
   const { data: product } = useProduct();
+  
+  scrollTo(0,0);
 
   return (
     <section className="flex-1 flex w-full items-center justify-center">
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-16 place-items-center p-5 w-[70%]">
         <ProductGallery
-          image={product?.images[0] || ''}
+          images={product?.images || []}
           alt={`${product?.title}`}
           discountPercent={0}
         />

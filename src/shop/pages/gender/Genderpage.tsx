@@ -7,6 +7,8 @@ import { useProducts } from "@/shop/hooks/useProducts";
 export const Genderpage = () => {
   const { data } = useProducts();
 
+  scrollTo(0,0);
+
   return (
     <>
       <CustomJumbotron title="Teslo | Shop" />

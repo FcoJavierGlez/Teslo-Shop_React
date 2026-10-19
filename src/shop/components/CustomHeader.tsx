@@ -5,15 +5,18 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { cn } from "cn";
 import { CustomLogo } from "@/components/custom/CustomLogo";
+import { useAuthStore } from "@/auth/store/auth.store";
 
 export const CustomHeader = () => {
     const [cartCount] = useState(3);
 
     const [ , setSearchParams ] = useSearchParams();
 
+    const { user, authStatus, isAdmin, logout } = useAuthStore();
+
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const { gender } = useParams();
+    const { gender, idSlug } = useParams();
 
     const handleInputSearch = (event: KeyboardEvent<HTMLInputElement>) => {
         if( event.key != "Enter") return;
@@ -40,7 +43,7 @@ export const CustomHeader = () => {
                         <Link to={'/'} className={
                                 cn(
                                     `text-sm font-medium transition-colors hover:text-primary`,
-                                    !gender ? 'underline underline-offset-4 text-purple-600' : ''
+                                    !gender && !idSlug ? 'underline underline-offset-4 text-purple-600' : ''
                                 )
                             }
                         >
@@ -93,18 +96,34 @@ export const CustomHeader = () => {
                             <Search className="h-5 w-5" />
                         </Button>
                         
-                        <Link to='/auth/login'>
-                            <Button 
-                                variant='default'
-                                size='sm'
-                                className='ml-2'
-                            >
-                                Login
-                            </Button>
-                        </Link>
+                        
 
                         {
-                            true && (
+                            authStatus != 'authenticated' ? (
+                                <Link to='/auth/login'>
+                                    <Button 
+                                        variant='default'
+                                        size='sm'
+                                        className='ml-2'
+                                    >
+                                        Login
+                                    </Button>
+                                </Link>
+                            ) :
+                            (
+                                <Button 
+                                    onClick={logout}
+                                    variant='outline'
+                                    size='sm'
+                                    className='ml-2'
+                                >
+                                    Cerrar sesión
+                                </Button>
+                            )
+                        }
+
+                        {
+                            isAdmin() && (
                                 <Link to='/admin'>
                                     <Button 
                                         variant='destructive'

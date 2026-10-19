@@ -6,6 +6,7 @@ import { ProductCard } from './ProductCard';
 import { FilterSidebar } from './FilterSidebar';
 import { useState } from 'react';
 import type { Product } from '@/interfaces/product.interface';
+import { CustomFullScreenLoading } from '@/components/custom/CustomFullScreenLoading';
 
 interface Props {
     products: Product[];

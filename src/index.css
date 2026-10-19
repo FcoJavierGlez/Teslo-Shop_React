@@ -140,3 +140,15 @@ button {
 input[type="radio"] + label {
   cursor: pointer;
 }
+
+li[data-type="error"] svg {
+  color: rgb(194, 0, 0);
+}
+
+li[data-type="success"] svg {
+  color: rgb(69, 173, 69);
+}
+
+li[data-type="info"] svg {
+  color: rgb(85, 159, 206);
+}

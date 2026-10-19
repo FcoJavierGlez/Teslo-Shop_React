@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusIcon } from "lucide-react";
 import { Link } from "react-router";
+import logo from "@/assets/placeholder.svg";
 
 const invoices = [
   {
@@ -86,7 +87,7 @@ export const AdminProductsPage = () => {
                         <TableCell>1</TableCell>
                         <TableCell className="font-medium">
                             <img 
-                                src="https://placehold.co/250x250"
+                                src={logo}
                                 alt="Product"
                                 className="w-20 h-20 object-cover rounded-md"
                             />
