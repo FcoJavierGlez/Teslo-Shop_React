@@ -51,15 +51,19 @@ export const CustomPagination = ({ totalPages }: Props) => {
     
     return (
         <div className="flex items-center justify-center space-x-2">
-            <Button 
-                variant="outline" 
-                size="sm" 
-                disabled={ page == 1 }
-                onClick={previousPage}
-            >
-                <ChevronLeft className="h-4 w-4" />
-                Anteriores
-            </Button>
+            {
+                totalPages != undefined && totalPages > 1 && (
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        disabled={ page == 1 }
+                        onClick={previousPage}
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                        Anteriores
+                    </Button>
+                )
+            }
 
             {
                 Array.from( {length: totalPages} ).map( (_, index) => (
@@ -79,15 +83,19 @@ export const CustomPagination = ({ totalPages }: Props) => {
                 <MoreHorizontal className="h-4 w-4" />
             </Button> */}
 
-            <Button 
-                variant="outline" 
-                size="sm" 
-                disabled={ page === totalPages }
-                onClick={nextPage}
-            >
-                Siguientes
-                <ChevronRight className="h-4 w-4" />
-            </Button>
+            {
+                totalPages != undefined && totalPages > 1 && (
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        disabled={ page === totalPages }
+                        onClick={nextPage}
+                    >
+                        Siguientes
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+                )
+            }
         </div>
     )
 }
