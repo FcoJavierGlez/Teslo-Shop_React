@@ -1,57 +1,26 @@
 import { AdminTitle } from "@/admin/components/AdminTitle";
 import { CustomPagination } from "@/components/custom/CustomPagination";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PlusIcon } from "lucide-react";
-import { Link } from "react-router";
-import logo from "@/assets/placeholder.svg";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PencilIcon, PlusIcon } from "lucide-react";
+import { Link, useSearchParams } from "react-router";
+// import logo from "@/assets/placeholder.svg";
+import { useProducts } from "@/shop/hooks/useProducts";
+import { useProduct } from "@/shop/hooks/useProduct";
+import { currencyFormatter } from "@/libs/currency-formater";
 
-const invoices = [
-  {
-    invoice: "INV001",
-    paymentStatus: "Paid",
-    totalAmount: "$250.00",
-    paymentMethod: "Credit Card",
-  },
-  {
-    invoice: "INV002",
-    paymentStatus: "Pending",
-    totalAmount: "$150.00",
-    paymentMethod: "PayPal",
-  },
-  {
-    invoice: "INV003",
-    paymentStatus: "Unpaid",
-    totalAmount: "$350.00",
-    paymentMethod: "Bank Transfer",
-  },
-  {
-    invoice: "INV004",
-    paymentStatus: "Paid",
-    totalAmount: "$450.00",
-    paymentMethod: "Credit Card",
-  },
-  {
-    invoice: "INV005",
-    paymentStatus: "Paid",
-    totalAmount: "$550.00",
-    paymentMethod: "PayPal",
-  },
-  {
-    invoice: "INV006",
-    paymentStatus: "Pending",
-    totalAmount: "$200.00",
-    paymentMethod: "Bank Transfer",
-  },
-  {
-    invoice: "INV007",
-    paymentStatus: "Unpaid",
-    totalAmount: "$300.00",
-    paymentMethod: "Credit Card",
-  },
-]
+const logo = "https://placehold.co/250x250";
 
 export const AdminProductsPage = () => {
+
+    const { data, isLoading } = useProducts();
+    const [ searchParams ] = useSearchParams();
+    const query = searchParams.get("query") ?? "";
+
+    const { data: product, isLoading: isLoadingProduct } = useProduct();
+
+    // const {} = useProduct();
+
     return (
         <div className="flex-1">
             <div className="flex justify-between items-center">
@@ -72,7 +41,6 @@ export const AdminProductsPage = () => {
             <Table className="bg-white p-10 shadow-xs border-gray-200 my-4">
                 <TableHeader>
                 <TableRow>
-                    <TableHead>ID</TableHead>
                     <TableHead>Imagen</TableHead>
                     <TableHead>Nombre</TableHead>
                     <TableHead>Precio</TableHead>
@@ -83,30 +51,77 @@ export const AdminProductsPage = () => {
                 </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableRow key={1}>
-                        <TableCell>1</TableCell>
-                        <TableCell className="font-medium">
-                            <img 
-                                src={logo}
-                                alt="Product"
-                                className="w-20 h-20 object-cover rounded-md"
-                            />
-                        </TableCell>
-                        <TableCell>Producto 1</TableCell>
-                        <TableCell>250€</TableCell>
-                        <TableCell>Categoría 1</TableCell>
-                        <TableCell>100</TableCell>
-                        <TableCell>XS,S,L</TableCell>
-                        <TableCell className="text-right">
-                            <Link to={`/admin/product/t-shirt-teslo`} className="underline underline-offset-2 text-blue-700">
-                                Editar
-                            </Link>
-                        </TableCell>
-                    </TableRow>
+                    {
+                        !isLoadingProduct && product && (
+                            <TableRow key={product.id}>
+                                    <TableCell className="font-medium">
+                                        <img 
+                                            src={ product.images?.at(0) || logo}
+                                            alt="Product"
+                                            className="w-20 h-20 object-cover rounded-md"
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <Link to={`/admin/product/${product.id}`} className="hover:text-purple-500 underline">
+                                            { product.title }
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell>{ currencyFormatter(product.price) }</TableCell>
+                                    <TableCell>{ product.tags }</TableCell>
+                                    <TableCell 
+                                        className={
+                                            `${product.stock < 15 ? 'text-red-500' : 'text-black'}`
+                                        }
+                                    >
+                                        { product.stock } stock
+                                    </TableCell>
+                                    <TableCell>{ product.sizes.join(", ") }</TableCell>
+                                    <TableCell className="text-right">
+                                        <Link to={`/admin/product/${product.id}`} className="underline underline-offset-2 text-blue-700">
+                                            <PencilIcon className="w-4 h-4 text-blue-600"/>
+                                        </Link>
+                                    </TableCell>
+                                </TableRow>
+                        )
+                    }
+                    {
+                        !isLoading && !product && data?.products.map( product => (
+                                <TableRow key={product.id}>
+                                    <TableCell className="font-medium">
+                                        <img 
+                                            src={ product.images?.at(0) || logo}
+                                            alt="Product"
+                                            className="w-20 h-20 object-cover rounded-md"
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <Link to={`/admin/product/${product.id}`} className="hover:text-purple-500 underline">
+                                            { product.title }
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell>{ currencyFormatter(product.price) }</TableCell>
+                                    <TableCell>{ product.tags }</TableCell>
+                                    <TableCell 
+                                        className={
+                                            `${product.stock < 15 ? 'text-red-500' : 'text-black'}`
+                                        }
+                                    >
+                                        { product.stock } stock
+                                    </TableCell>
+                                    <TableCell>{ product.sizes.join(", ") }</TableCell>
+                                    <TableCell className="text-right">
+                                        <Link to={`/admin/product/${product.id}`} className="underline underline-offset-2 text-blue-700">
+                                            <PencilIcon className="w-4 h-4 text-blue-600"/>
+                                        </Link>
+                                    </TableCell>
+                                </TableRow>
+                            )
+                        )
+                    }
                 </TableBody>
             </Table>
 
-            <CustomPagination totalPages={3} />
+            <CustomPagination totalPages={data?.pages || 0} />
         </div>
     )
 }
