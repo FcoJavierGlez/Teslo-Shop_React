@@ -4,20 +4,33 @@ import { sleep } from "@/libs/sleep";
 
 const URL_BASE = import.meta.env.VITE_API_URL;
 
-export const createUpdateProductAction = async (productLike: Partial<Product>): Promise<Product> => {
+export interface FileUploadResponse {
+    secureUrl: string;
+    fileName: string;
+}
+
+export const createUpdateProductAction = async (productLike: Partial<Product> & { files?: File[] }): Promise<Product> => {
     await sleep(1500);
 
-    const { id, user, images = [], ...rest } = productLike;
+    const { id, user, images = [], files = [], ...rest } = productLike;
 
     const isCreating = id == 'new';
 
     rest.stock = Number( rest.stock ) || 0;
     rest.price = Number( rest.price ) || 0;
 
+    if ( files.length > 0 ) {
+        const newImageNames = await uploadFiles(files);
+        images.push(...newImageNames.map( image => image.split('/').pop() || '' ) );
+    }
+
     const { data } = await tesloApi<Product>({
         url: isCreating ? '/products' : `/products/${id}`,
         method: isCreating ? 'POST' : 'PATCH',
-        data: rest
+        data: {
+            ...rest,
+            images: images
+        }
     });
 
     return {
@@ -27,4 +40,23 @@ export const createUpdateProductAction = async (productLike: Partial<Product>): 
             return `${URL_BASE}/files/product/${image}`;
         } )
     }
+}
+
+export const uploadFiles = async ( files: File[] ) => {
+    const uploadPromises = files.map(async (file) => {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const { data } = await tesloApi<FileUploadResponse>({
+            url: '/files/product',
+            method: 'POST',
+            data: formData
+        })
+
+        return data.fileName;
+    });
+
+    const uploadedFileNames = await Promise.all(uploadPromises);
+
+    return uploadedFileNames;
 }

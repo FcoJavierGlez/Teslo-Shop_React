@@ -30,7 +30,10 @@ export const getProductsActions = async (options: Options): Promise<ProductsResp
         ...data,
         products: data.products.map( p => ({
             ...p,
-            images: p.images.map( img => `${import.meta.env.VITE_API_URL}/files/product/${img}` )
+            images: p.images.map( img => {
+                if (img.includes('http')) return img;
+                return `${import.meta.env.VITE_API_URL}/files/product/${img}`;
+            } )
         }))
     };
 }

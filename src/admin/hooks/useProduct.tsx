@@ -23,7 +23,7 @@ export const useProduct = (id: string) => {
             queryClient.invalidateQueries( {queryKey: ['product', { id: product.id }]} );
 
             //Actualizar query data
-            queryClient.setQueryData( ['products', { id: product.id }], product );
+            queryClient.setQueryData( ['products', 'product', { id: product.id }], product );
         }
     });
 

@@ -26,14 +26,6 @@ export const AdminProductPage = () => {
 
     const { data, isLoading, isError, mutation } = useProduct( id ?? '' ); 
 
-    /* let product: Product;
-
-    if (id == 'new')
-        product = newProduct;
-    else {
-        product = data ?? newProduct;
-    } */
-
     if (isLoading) {
         return <CustomLoading />
     }
@@ -42,7 +34,7 @@ export const AdminProductPage = () => {
         return <Navigate to='/admin/products' />
     }
 
-    const handleSubmit = async (productLike: Partial<Product>) => {
+    const handleSubmit = async (productLike: Partial<Product> & { files?: File[] }) => {
         await mutation.mutateAsync(productLike, {
             onSuccess: ( (data) => {
                 toast.success('Producto actualizado correctamente', {

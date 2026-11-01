@@ -8,6 +8,9 @@ export const getProductActions = async (search: string): Promise<Product> => {;
     
     return {
         ...data,
-        images: data.images.map( img => `${import.meta.env.VITE_API_URL}/files/product/${img}` )
+        images: data.images.map( img => {
+            if (img.includes('http')) return img;
+            return `${import.meta.env.VITE_API_URL}/files/product/${img}`;
+        } )
     };
 }

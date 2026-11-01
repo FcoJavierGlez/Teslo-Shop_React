@@ -3,7 +3,7 @@ import { AdminTitle } from "@/admin/components/AdminTitle";
 import { Button } from "@/components/ui/button";
 import type { Product, Size } from "@/interfaces/product.interface";
 import { X, SaveAll, Tag, Plus, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { cn } from "cn";
 
@@ -13,8 +13,12 @@ interface Props {
     title: string;
     subTitle: string;
     product: Product;
-    onSubmit: (productLike: Partial<Product>) => Promise<void>,
+    onSubmit: (productLike: Partial<Product> & { files?: File[] }) => Promise<void>,
     isPending: boolean;
+}
+
+interface FormInputs extends Product {
+    files?: File[];
 }
 
 export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: Props) => {
@@ -22,6 +26,46 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
 
     const inputTagRef = useRef<HTMLInputElement>(null);
     const inputTag = inputTagRef.current;
+
+    const { 
+        register, //Enlaza campos, selectores, radio buttons, etc con los campos del objeto (producto en este caso)
+        handleSubmit, //Manejar el formulario
+        formState: { errors, isValid, dirtyFields }, //Estado del formulario (si hay errores, si es válido, etc)
+        getValues,  //Obtener valores del formulario (no renderiza al hacer cambios)
+        setValue,  //Establece el valor en un formulario
+        watch,  //
+    } = useForm<FormInputs>({
+        defaultValues: product
+    });
+
+    const selectedSizes = watch('sizes');
+    const selectedTags = watch('tags');
+    const currentStock = watch('stock');
+    const currentTitle = watch('title');
+    const currentSlug = watch('slug');
+    const currentImages = watch('images');
+    const currentFiles = watch('files');
+
+    useEffect(() => {
+        setValue('files', []);
+        setValue('images', product.images || []);
+        return () => {}
+    }, [product]);
+
+    const removeImage = (imageName: string) => {
+        const newImagesArray = getValues('images');
+        setValue( 'images', newImagesArray.filter( img => img != imageName ) );
+    }
+
+    const removeImageFile = (file: File) => {
+        const currentFiles = getValues('files') || [];
+        setValue('files', [...currentFiles.filter( currentFile => currentFile != file )]);
+    }
+
+    const normalizeSlug = () => {
+        const inputTitle = currentTitle;
+        setValue('slug', inputTitle.toLowerCase().replaceAll(" ","-"));
+    }
 
     const addTag = () => {
         if (inputTag == null || inputTag.value == '') return;
@@ -67,40 +111,21 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
         e.stopPropagation();
         setDragActive(false);
         const files = e.dataTransfer.files;
-        console.log(files);
+
+        if (!files) return;
+
+        const currentFiles = getValues('files') || [];
+        setValue('files', [...currentFiles, ...files]);
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
-        console.log(files);
+
+        if (!files) return;
+
+        const currentFiles = getValues('files') || [];
+        setValue('files', [...currentFiles, ...files]);
     };
-
-    const { 
-        register, //Enlaza campos, selectores, radio buttons, etc con los campos del objeto (producto en este caso)
-        handleSubmit, //Manejar el formulario
-        formState: {errors, isValid, dirtyFields}, //Estado del formulario (si hay errores, si es válido, etc)
-        getValues,  //Obtener valores del formulario (no renderiza al hacer cambios)
-        setValue,  //Establece el valor en un formulario
-        watch,  //
-    } = useForm({
-        defaultValues: product
-    });
-
-    const selectedSizes = watch('sizes');
-    const selectedTags = watch('tags');
-    const currentStock = watch('stock');
-    const currentTitle = watch('title');
-    const currentSlug = watch('slug');
-
-    const normalizeSlug = () => {
-        const inputTitle = currentTitle;
-        setValue('slug', inputTitle.toLowerCase().replaceAll(" ","-"));
-    }
-
-    //TODO remover en un futuro
-    // const onSubmit = ( productLike: Product ) => {
-    //     console.log('onSubmit', productLike);
-    // }
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -108,7 +133,7 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
                 <AdminTitle title={title} subtitle={subTitle} />
                 <div className="flex justify-end mb-10 gap-4">
                     <Button 
-                        type="submit"
+                        type="button"
                         disabled={isPending}
                         variant="destructive" 
                         className="bg-red-600 text-white"
@@ -241,6 +266,7 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
                                     </div>
                                 </div>
 
+                                {/* Slug */}
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-2">
                                         Slug del producto
@@ -249,7 +275,6 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
                                         type="text"
                                         value={currentSlug}
                                         disabled={true}
-                                        // onChange={(e) => handleInputChange('slug', e.target.value)}
                                         {
                                             ...register('slug', {
                                                 required: true,
@@ -278,17 +303,13 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
                                     }
                                 </div>
 
+                                {/* Gender */}
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-2">
                                         Género del producto
                                     </label>
                                     <select
-                                        // value={product.gender}
-                                        // onChange={(e) =>
-                                        //     handleInputChange('gender', e.target.value)
-                                        // }
                                         {...register('gender')}
-                                        // defaultValue={product.gender}
                                         className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                                     >
                                         <option value="men">Hombre</option>
@@ -443,7 +464,8 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
 
                         {/* Drag & Drop Zone */}
                         <div
-                            className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-all duration-200 
+                            className={
+                                `relative border-2 border-dashed rounded-lg p-6 text-center transition-all duration-200 
                                 ${dragActive
                                     ? 'border-blue-400 bg-blue-50'
                                     : 'border-slate-300 hover:border-slate-400'
@@ -477,33 +499,99 @@ export const ProductForm = ({ title, subTitle, product, onSubmit, isPending }: P
                             </div>
                         </div>
 
-                        {/* Current Images */}
-                        <div className="mt-6 space-y-3">
-                            <h3 className="text-sm font-medium text-slate-700">
-                            Imágenes actuales
-                            </h3>
-                            <div className="grid grid-cols-2 gap-3">
-                            {
-                                product.images.map((image, index) => (
-                                    <div key={index} className="relative group">
-                                        <div className="aspect-square bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
-                                            <img
-                                            src={image}
-                                            alt="Product"
-                                            className="w-full h-full object-cover rounded-lg"
-                                            />
-                                        </div>
-                                        <button className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                                            <X className="h-3 w-3" />
-                                        </button>
-                                        <p className="mt-1 text-xs text-slate-600 truncate">
-                                            {image}
-                                        </p>
-                                    </div>
-                                ))
-                            }
+                            {/* Current Images */}
+                            <div className="mt-6 space-y-3">
+                                <h3 className="text-sm font-semibold text-slate-700">
+                                Imágenes actuales
+                                </h3>
+                                <div className={`grid ${currentImages.length > 0 ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
+                                    {
+                                        currentImages.map((image, index) => (
+                                            <div key={index} className="relative group">
+                                                <div className="aspect-square bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
+                                                    <img
+                                                        src={image}
+                                                        alt="Product"
+                                                        className="w-full h-full object-cover rounded-lg"
+                                                    />
+                                                </div>
+                                                <button 
+                                                    onClick={ () => removeImage(image) }
+                                                    type="button"
+                                                    className={
+                                                            `absolute top-2 right-2 p-1 bg-red-500 
+                                                            text-white rounded-full opacity-0 group-hover:opacity-100 
+                                                            transition-opacity duration-200`
+                                                        }
+                                                    >
+                                                    <X className="h-3 w-3" />
+                                                </button>
+                                                <p className="mt-1 text-xs text-slate-600 truncate">
+                                                    {image}
+                                                </p>
+                                            </div>
+                                        ))
+                                    }
+                                {
+                                    product.images.length == 0 && 
+                                    <p className="text-center text-sm text-slate-500">Producto sin imágenes</p>
+                                }
+                                </div>
                             </div>
-                        </div>
+
+                            {/* Imagenes por cargar */}
+                            <div className={
+                                cn(
+                                    "mt-6 space-y-3", 
+                                    {
+                                        'hidden': currentFiles?.length == 0
+                                    }
+                                )
+                            }>
+                                <h3 className="text-sm font-semibold text-slate-700">
+                                    Imágenes sin cargar
+                                </h3>
+                                <div className={`grid ${(currentFiles || []).length > 0 ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
+                                    {
+                                        currentFiles && currentFiles.map((file, index) => (
+                                            <div key={index} className="relative group">
+                                                <div className="aspect-square bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
+                                                    <img
+                                                        key={index}
+                                                        src={ URL.createObjectURL(file) }
+                                                        alt={`Imagen ${index + 1} del producto`}
+                                                        className="w-full h-full object-cover rounded-lg"
+                                                    />
+                                                </div>
+                                                <button 
+                                                    onClick={ () => removeImageFile(file) }
+                                                    type="button"
+                                                    className={
+                                                            `absolute top-2 right-2 p-1 bg-red-500 
+                                                            text-white rounded-full opacity-0 group-hover:opacity-100 
+                                                            transition-opacity duration-200`
+                                                        }
+                                                    >
+                                                    <X className="h-3 w-3" />
+                                                </button>
+                                                {/* <p className="mt-1 text-xs text-slate-600 truncate">
+                                                    {file}
+                                                </p> */}
+                                            </div>
+                                        ))
+                                    }
+                                    {/* {
+                                        currentFiles?.map( (file, index) => (
+                                            <img
+                                                key={index}
+                                                src={ URL.createObjectURL(file) }
+                                                alt={`Imagen ${index + 1} del producto`}
+                                                className="w-full h-full object-cover rounded-lg"
+                                            />
+                                        ))
+                                    } */}
+                                </div>
+                            </div>
                         </div>
 
                         {/* Product Status */}
