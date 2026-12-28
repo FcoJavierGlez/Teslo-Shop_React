@@ -1,73 +1,41 @@
-# React + TypeScript + Vite
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=FFD62E)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
+![TanStack](https://img.shields.io/badge/TanStack-FF4154?logo=tanstack&logoColor=white)
+![Sonner](https://img.shields.io/badge/Sonner-000000)
+![Zustand](https://img.shields.io/badge/Zustand-443E38)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Teslo-Shop
+E-commerce de una tienda de ropa realizada con React, Tailwind, ShandCD, TanStack, Sonner y Zustand.
 
-Currently, two official plugins are available:
+## Instalación
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. Instalar Docker Desktop para ejecutar el contendor del backend.
+2. Descargar el backend de este repositorio: [teslo-shop_backend](https://github.com/FcoJavierGlez/teslo-shop_backend/tree/complete-backend-paginated-filters)
+3. Clonar este repositorio
+4. Instalar dependencias
+```
+npm i
+```
+5. Ejecutar el backend siguiendo las instrucciones de su README
+6. Ejecutar el frontend
+```
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Imágenes del proyecto
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+_Vista principal de la tienda_
+![Captura de pantalla](assets/images/teslo_shop_1.png)
+![Captura de pantalla](assets/images/teslo_shop_2.png)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+_Vista de un producto_
+![Captura de pantalla](assets/images/teslo_shop_3.png)
+![Captura de pantalla](assets/images/teslo_shop_4.png)
+
+_Vista del dashboard (perfil administrador)_
+![Captura de pantalla](assets/images/teslo_shop_5.png)
+![Captura de pantalla](assets/images/teslo_shop_6.png)
+![Captura de pantalla](assets/images/teslo_shop_7.png)
